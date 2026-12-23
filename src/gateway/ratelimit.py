@@ -93,7 +93,9 @@ class TokenBucketLimiter:
             remaining = int(bucket.tokens)
             # Seconds until the bucket is full again, used as Reset.
             missing = self.capacity - bucket.tokens
-            reset_seconds = 0 if missing <= 0 else max(1, math.ceil(missing / self.refill_per_second))
+            reset_seconds = (
+                0 if missing <= 0 else max(1, math.ceil(missing / self.refill_per_second))
+            )
             return RateLimitResult(
                 allowed=allowed,
                 limit=self.settings.rate_limit_rpm,

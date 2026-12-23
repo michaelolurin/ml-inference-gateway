@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "OpenAI-compatible inference gateway with model routing, caching, and rate limits"
 readme = "README.md"
 requires-python = ">=3.12"
-license = { text = "MIT" }
+license = "MIT"
 authors = [{ name = "Michael Olurin", email = "kouc3654@gmail.com" }]
 dependencies = [
     "fastapi>=0.115.0",
