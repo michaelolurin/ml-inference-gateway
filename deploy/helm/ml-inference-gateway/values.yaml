@@ -1,0 +1,48 @@
+replicaCount: 2
+
+image:
+  repository: ml-inference-gateway
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+metrics:
+  serviceMonitor:
+    enabled: true
+    interval: 15s
+    scrapeTimeout: 10s
+
+env:
+  GATEWAY_REDIS_ENABLED: "true"
+  GATEWAY_REDIS_URL: "redis://redis:6379/0"
+  GATEWAY_REQUIRE_API_KEY: "true"
+  GATEWAY_CACHE_ENABLED: "true"
+  GATEWAY_RATE_LIMIT_RPM: "120"
+  GATEWAY_RATE_LIMIT_BURST: "30"
+  GATEWAY_LOG_LEVEL: "INFO"
+
+# Set via --set-string or an external secret. Empty means the chart
+# does not inject GATEWAY_API_KEYS and the process default is used.
+apiKeys: ""
+
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
