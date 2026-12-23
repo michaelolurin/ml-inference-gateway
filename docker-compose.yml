@@ -1,0 +1,35 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  gateway:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      GATEWAY_REDIS_ENABLED: "true"
+      GATEWAY_REDIS_URL: redis://redis:6379/0
+      GATEWAY_API_KEYS: dev-local-key
+      GATEWAY_REQUIRE_API_KEY: "true"
+      GATEWAY_CACHE_ENABLED: "true"
+      GATEWAY_RATE_LIMIT_RPM: "120"
+      GATEWAY_RATE_LIMIT_BURST: "30"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - gateway
